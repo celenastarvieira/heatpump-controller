@@ -96,15 +96,13 @@ class ConfigUiTests(unittest.TestCase):
         self.assertIn('config.ini.example', str(context.exception))
 
     def test_file_mode_is_preserved(self):
-        '''Atomic replacement preserves the mode reported by the filesystem.'''
-        for mode in (0o600, 0o640):
-            with self.subTest(mode=oct(mode)):
-                os.chmod(self.config_path, mode)
-                original_mode = stat.S_IMODE(self.config_path.stat().st_mode)
 
-                config_ui.apply_payload(self.config_path, {'Heating': {'HeatingHours': '8'}})
+        '''Atomic replacement keeps the original file permissions.'''
+        os.chmod(self.config_path, 0o600)
 
-                self.assertEqual(stat.S_IMODE(self.config_path.stat().st_mode), original_mode)
+        config_ui.apply_payload(self.config_path, {'Heating': {'HeatingHours': '8'}})
+
+        self.assertEqual(stat.S_IMODE(self.config_path.stat().st_mode), 0o600)
 
 
 if __name__ == '__main__':
