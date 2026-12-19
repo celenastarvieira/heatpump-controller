@@ -96,6 +96,7 @@ class ConfigUiTests(unittest.TestCase):
         self.assertIn('config.ini.example', str(context.exception))
 
     def test_file_mode_is_preserved(self):
+
         '''Atomic replacement keeps the original file permissions.'''
         os.chmod(self.config_path, 0o600)
 
